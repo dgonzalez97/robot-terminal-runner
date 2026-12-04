@@ -26,6 +26,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_test_descriptions.py"
+
       - name: Make test scripts executable
         run: chmod +x ./tests/run_test.sh ./tests/clean_up.sh
 

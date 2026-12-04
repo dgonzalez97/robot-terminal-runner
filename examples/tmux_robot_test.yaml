@@ -1,0 +1,20 @@
+# Description of tests/tmux_robot_test.robot.
+tests:
+  - id: tmux.schedule-command
+    suite: Tmux Robot Test
+    test: Schedule Command Execution in Tmux
+    purpose: >
+      Attaches to a tmux session, waits, runs an echo command, and checks
+      that the captured pane contains the expected text.
+    tags: [tmux, smoke]
+    requirements: []
+    hardware: ["none"]
+    # The suite sleeps 5 seconds, then 2 seconds, plus a little overhead.
+    duration_s: 10
+    destructive: false
+    preconditions:
+      - tmux is installed.
+      - The process can create a session named my_tmux_session.
+    evidence:
+      - tests/tmux_output.log with the captured pane.
+      - The Robot log of the captured pane text.

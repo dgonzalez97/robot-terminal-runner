@@ -1,0 +1,1300 @@
+# Draft catalog for the K-FSW tests/hil suites.
+#
+# TODO(owner): those suites do not name requirement IDs. Every requirements
+# list is empty until an owner fills it in. Do not invent IDs.
+# TODO(owner): those suites do not state a measured duration. Every
+# duration_s is null until an owner times the test.
+
+tests:
+  - id: boot.nucleo-boot-ready
+    suite: Boot
+    test: NUCLEO Reports Boot And Ready
+    purpose: >
+      Checks that a NUCLEO-L496ZG prints @BOOT and @READY on the debug
+      UART and that the watchdog is armed before storage.
+    tags: [smoke, nucleo, physical, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The NUCLEO-L496ZG debug serial is available to hil-smoke.sh."
+    evidence:
+      - "Pass marker HIL RESULT: PASS."
+      - "Console text @BOOT, @READY, and watchdog armed before storage."
+
+  - id: boot.hosted-boot-ready
+    suite: Boot
+    test: Hosted Image Reports Boot And Ready
+    purpose: >
+      Checks that the hosted Linux image prints ordered boot markers and
+      that table 32 is readable. This does not show a silicon reset.
+    tags: [software, boot]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker HOSTED BOOT RESULT: PASS."
+      - "Console text that the markers are ordered and table 32 is readable."
+      - "Output directory hosted-boot."
+
+  - id: boot.hosted-restart-count
+    suite: Boot
+    test: Restart Count Advances On A Hosted Restart
+    purpose: >
+      Runs the hosted image again against one flash file and checks that
+      the saved boot count advances. This records the counter, not a reset cause.
+    tags: [software, boot, persistence]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker HOSTED BOOT RESULT: PASS."
+      - "Console text boot_count advanced."
+      - "Output directory hosted-restart."
+
+  - id: can.csp-over-can
+    suite: Can
+    test: CSP Reaches A Node Over CAN
+    purpose: >
+      Pings a NUCLEO-L496ZG over CAN, reads its identity and a remote
+      parameter, and checks that the adapter added no bus errors.
+    tags: [physical, can, nucleo, csp, needs-can]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "A CAN transceiver and adapter share the bus with the NUCLEO-L496ZG."
+    evidence:
+      - "Pass marker CAN SMOKE RESULT: PASS."
+      - "Lines ident=yes, params=yes, and berr_unchanged=yes."
+      - "Process log can-smoke.out."
+
+  - id: can.csp-over-vcan
+    suite: Can
+    test: CSP Reaches A Node Over A Virtual CAN Bus
+    purpose: >
+      Pings hosted nodes over SocketCAN on vcan0. This uses no transceiver
+      and records no physical bitrate.
+    tags: [software, csp, can-virtual]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "iproute2 is installed and vcan0 exists."
+    evidence:
+      - "Pass marker CAN RESULT: PASS."
+      - "CSP ping 2 and CSP ping 17 succeed."
+      - "Remote node_id is 2 and last_can_error=0."
+      - "Process log virtual-can.out."
+
+  - id: can.unacked-frame-not-sent
+    suite: Can
+    test: A Frame Nobody Acknowledges Is Not Counted As Sent
+    purpose: >
+      With no node able to acknowledge, checks that the board counts the
+      transmission as failed rather than sent.
+    tags: [physical, can, nucleo, needs-can]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The CAN bus is down so no node can acknowledge a frame."
+    evidence:
+      - "Pass marker CAN TX ACCOUNTING RESULT: PASS."
+      - "Process log can-tx-accounting.out."
+
+  - id: can.mesh-csp2
+    suite: Can
+    test: CSP Reaches Every Node Over CAN On Version 2
+    purpose: >
+      Checks board-to-board and ground-to-board CSP reachability for every
+      node on one CAN bus using CSP version 2.
+    tags: [physical, can, nucleo, csp, needs-can]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Both boards and the ground node are on one CAN bus."
+    evidence:
+      - "Pass marker CAN MESH RESULT: PASS csp=2."
+      - "Process log can-mesh-2.out."
+
+  - id: can.mesh-csp1
+    suite: Can
+    test: CSP Reaches Every Node Over CAN On Version 1
+    purpose: >
+      Repeats the three-node CAN reachability checks with a CSP version 1
+      header. The suite reflashes both boards and rebuilds the ground node.
+    tags: [physical, can, nucleo, csp, csp1, needs-can]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: true
+    preconditions:
+      - "Both boards and the ground node are on one CAN bus."
+      - "The run is allowed to reflash both boards."
+    evidence:
+      - "Pass marker CAN MESH RESULT: PASS csp=1."
+      - "Process log can-mesh-1.out."
+
+  - id: clock.reset-keeps-time
+    suite: Clock
+    test: The Clock Outlives A Commanded Reset
+    purpose: >
+      Commands a reset on the NUCLEO and checks that the clock is still
+      counting afterwards, so clock-gated work continues without a pass.
+    tags: [physical, nucleo, clock, rtc, hk, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: true
+    preconditions:
+      - "The NUCLEO-L496ZG debug serial is available."
+    evidence:
+      - "Pass marker CLOCK SMOKE RESULT: PASS."
+      - "Console text the clock kept running across the reset."
+
+  - id: csp-iperf.linux-echo
+    suite: Csp-Iperf
+    test: CSP Benchmark Validates Linux Echo Replies
+    purpose: >
+      Runs a bounded CSP echo benchmark against the hosted Linux image
+      and checks that the echo replies validate.
+    tags: [software, diagnostics, csp, iperf]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KFSW_CSP_IPERF_TEST_BINARY points at a built csp-iperf tool."
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker CSP IPERF SMOKE RESULT: PASS."
+      - "Output directory iperf-native."
+
+  - id: csp-iperf.bench-echo
+    suite: Csp-Iperf
+    test: CSP Benchmark Validates Bench Echo Replies
+    purpose: >
+      Runs the same CSP echo benchmark against a bench node over a KISS
+      device and checks that the replies validate.
+    tags: [physical, diagnostics, csp, iperf, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KFSW_CSP_IPERF_TEST_BINARY and KFSW_DIAGNOSTICS_KISS are set."
+    evidence:
+      - "Pass marker CSP IPERF SMOKE RESULT: PASS."
+      - "Output directory iperf-bench."
+
+  - id: diagnostics-reset.reason-and-log
+    suite: Diagnostics-Reset
+    test: A Reset Leaves Its Reason And The Log Behind
+    purpose: >
+      Commands a reset and checks that the note says the reset was
+      commanded, the restart was counted, and the log ring kept its
+      sequence numbers.
+    tags: [physical, nucleo, lastwords, logs, persistence, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: true
+    preconditions:
+      - "The NUCLEO-L496ZG debug serial is available."
+      - "The check is on hardware. native_sim does not keep .noinit."
+    evidence:
+      - "Pass marker DIAGNOSTICS RESET SMOKE RESULT: PASS."
+      - "Lines for a commanded reset, a counted restart, continued ring numbering, and the window moving with the ring."
+
+  - id: diagnostics.linux-hk-replay
+    suite: Diagnostics
+    test: Linux Preserves Both HK Reports And Replays Their Bytes
+    purpose: >
+      Checks that the hosted image keeps both housekeeping reports and
+      can replay their bytes.
+    tags: [software, diagnostics, hk]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker DIAGNOSTICS SMOKE RESULT: PASS."
+      - "Output directory diagnostics-native."
+
+  - id: diagnostics.linux-csp-tools
+    suite: Diagnostics
+    test: CSP Tools Diagnose A Linux Node Through KISS
+    purpose: >
+      Uses the host CSP tools to run discovery and interface diagnostics
+      against the hosted node through KISS.
+    tags: [software, diagnostics, csp, host-tools, discover]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KFSW_CSP_TOOLS_TEST_BINARY points at a built csp-kiss tool."
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker DIAGNOSTICS SMOKE RESULT: PASS."
+      - "Output directory diagnostics-tools."
+
+  - id: diagnostics.board-telemetry
+    suite: Diagnostics
+    test: Board Telemetry Can Be Captured And Replayed
+    purpose: >
+      Captures housekeeping from a bench board over its debug shell and
+      KISS link, then checks that the bytes can be replayed.
+    tags: [physical, diagnostics, hk, csp, discover, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KFSW_DIAGNOSTICS_SHELL, KFSW_DIAGNOSTICS_KISS, and KFSW_CSP_TOOLS_TEST_BINARY are set."
+    evidence:
+      - "Pass marker DIAGNOSTICS SMOKE RESULT: PASS."
+      - "Output directory diagnostics-board."
+
+  - id: fbo.procedure-without-ground
+    suite: Fbo
+    test: A Procedure Crosses The Bus And The Queue Releases Without The Ground
+    purpose: >
+      Sends a procedure to a NUCLEO-L496ZG over CAN and checks that the
+      time-tagged queue releases a command after the ground node is gone.
+    tags: [physical, can, nucleo, fbo, remexec, needs-can]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The NUCLEO-L496ZG is on the CAN bus used by pass-plan.sh."
+    evidence:
+      - "Pass marker FBO CAN RESULT: PASS."
+      - "Line released_with_nobody_listening=yes."
+      - "Process log fbo-can.out."
+
+  - id: firmware-batches.command-retry-linux
+    suite: Firmware-Batches
+    test: Command Retries Execute Once Despite Lost Replies
+    purpose: >
+      Checks that the hosted image runs a retried command once when
+      replies are lost.
+    tags: [software, firmware-batches, command-retry]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker COMMAND RETRY SMOKE RESULT: PASS."
+      - "Output directory command-retry-native."
+
+  - id: firmware-batches.command-retry-board
+    suite: Firmware-Batches
+    test: Board Rejects Duplicate Command Execution
+    purpose: >
+      Checks that a bench board runs a retried command once and does not
+      execute the duplicate.
+    tags: [physical, firmware-batches, command-retry, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KFSW_DIAGNOSTICS_SHELL and KFSW_DIAGNOSTICS_KISS are set."
+    evidence:
+      - "Pass marker COMMAND RETRY SMOKE RESULT: PASS."
+      - "Output directory command-retry-board."
+
+  - id: firmware-batches.utc-linux
+    suite: Firmware-Batches
+    test: UTC Procedures Run And Cancel On Linux
+    purpose: >
+      Checks that UTC procedures run and cancel on the hosted Linux image.
+    tags: [software, firmware-batches, fbo-utc]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker FBO UTC SMOKE RESULT: PASS."
+      - "Output directory fbo-utc-native."
+
+  - id: firmware-batches.utc-board
+    suite: Firmware-Batches
+    test: UTC Procedures Run And Cancel On A Dedicated Board
+    purpose: >
+      Checks that UTC procedures run and cancel on a dedicated bench
+      board console.
+    tags: [physical, firmware-batches, fbo-utc, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KFSW_DIAGNOSTICS_SHELL is set to the dedicated bench console."
+    evidence:
+      - "Pass marker FBO UTC SMOKE RESULT: PASS."
+      - "Output directory fbo-utc-board."
+
+  - id: firmware-batches.journal-linux
+    suite: Firmware-Batches
+    test: Journal Retains Events Across Linux Process Restarts
+    purpose: >
+      Restarts the hosted Linux process and checks that journal events
+      are still there.
+    tags: [software, firmware-batches, journal]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted zephyr.exe build is available."
+    evidence:
+      - "Pass marker JOURNAL SMOKE RESULT: PASS."
+      - "Output directory journal-native."
+
+  - id: firmware-batches.journal-board
+    suite: Firmware-Batches
+    test: Board Commits And Returns An Important Event
+    purpose: >
+      Checks that a bench board commits an important journal event and
+      returns it over KISS.
+    tags: [physical, firmware-batches, journal, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KFSW_DIAGNOSTICS_SHELL and KFSW_DIAGNOSTICS_KISS are set."
+    evidence:
+      - "Pass marker JOURNAL SMOKE RESULT: PASS."
+      - "Output directory journal-board."
+
+  - id: firmware-batches.ground-staged-procedure
+    suite: Firmware-Batches
+    test: A Procedure Staged Through The Ground Node Runs On Flight
+    purpose: >
+      Stages a procedure on the hosted ground node, sends it to flight
+      over a pseudo-terminal, and checks that flight runs it locally.
+    tags: [software, firmware-batches, fbo, ground]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "FTP put of smoke.txt and check-in.txt succeeds."
+      - "fbo status reports lines run and lines failed for smoke.txt."
+      - "check-in.txt finishes at line 4."
+      - "A missing procedure returns -2."
+
+  - id: fwu.can-both-images
+    suite: Fwu
+    test: CAN Update Keeps Both Images Readable
+    purpose: >
+      Installs a baseline image, uploads over FTP and FWU lite on CAN,
+      checks both slots, reverts a trial, then confirms and reboots the
+      candidate.
+    tags: [physical, nucleo, can, fwu, ftp, needs-can]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: true
+    preconditions:
+      - "The NUCLEO debug serial and CAN bus are available."
+      - "The run is allowed to install and reboot images on the board."
+    evidence:
+      - "Pass marker CAN FWU RESULT: PASS."
+      - "Process log named for the test under the output directory."
+
+  - id: fwu.can-interrupted
+    suite: Fwu
+    test: Interrupted CAN Updates Spend One Boot Attempt Per Reset
+    purpose: >
+      Cuts FTP and lite CAN updates at erase and write boundaries, resets
+      the board each time, and checks that each reset spends one boot
+      attempt and leaves the primary image readable.
+    tags: [physical, nucleo, can, fwu, needs-can]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: true
+    preconditions:
+      - "The NUCLEO is on the CAN bus used by can-interruptions.sh."
+      - "The run is allowed to reset the board."
+    evidence:
+      - "Line CAN acceptance: PASS."
+      - "A PASS line for each ftp and lite reset at erase 1, erase 80, write 512, and write 65536."
+      - "Output directory can-interruptions."
+
+  - id: fwu.lite-direct
+    suite: Fwu
+    test: Direct Upload Carries An Image Between Two Nodes
+    purpose: >
+      Sends an image block by block over CSP between two hosted nodes
+      and checks the byte count and checksum.
+    tags: [software, fwu, fwu-lite, csp]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-LITE RESULT: PASS."
+      - "A crc32 line for 20017 bytes in 126 blocks."
+
+  - id: fwu.lite-lossy
+    suite: Fwu
+    test: Direct Upload Recovers From A Link That Drops Bytes
+    purpose: >
+      Repeats the block upload over a link that drops runs of bytes and
+      checks that at least one block is resent and the image still matches.
+    tags: [software, fwu, fwu-lite, csp, lossy]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-LITE RESULT: PASS."
+      - "A crc32 line with lossy=yes and a non-zero resent count."
+
+  - id: fwu.ftp-route
+    suite: Fwu
+    test: File Transfer Route Reaches The Update Service
+    purpose: >
+      Puts a file to the reserved name and checks that it lands in the
+      update slot instead of as a normal file.
+    tags: [software, fwu, ftp]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-FTP RESULT: PASS."
+      - "A crc32 line for 20017 bytes in 105 blocks."
+
+  - id: fwu.ftp-lossy
+    suite: Fwu
+    test: File Transfer Update Recovers From A Link That Drops Bytes
+    purpose: >
+      Repeats the file-transfer update over a pseudo-terminal that drops
+      bytes and checks that retries preserve the image.
+    tags: [software, fwu, ftp, lossy]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-FTP RESULT: PASS."
+      - "A crc32 line with lossy=yes and a non-zero resent count."
+
+  - id: fwu.csp1-lite
+    suite: Fwu
+    test: CSP 1 Direct Upload Reaches The Receiver
+    purpose: >
+      Repeats the block upload with CSP version 1 and checks the received
+      size and the actual and expected checksums.
+    tags: [software, csp1, fwu, fwu-lite]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-LITE RESULT: PASS with a crc32."
+      - "Parameters fwu_received, fwu_actual_crc, and fwu_expected_crc agree."
+
+  - id: fwu.csp1-lite-lossy
+    suite: Fwu
+    test: CSP 1 Direct Upload Recovers From Lost Bytes
+    purpose: >
+      Repeats the CSP version 1 block upload over a lossy link and checks
+      that the image and checksums still agree.
+    tags: [software, csp1, fwu, fwu-lite, lossy]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-LITE RESULT: PASS with lossy=yes and a non-zero resent count."
+      - "Parameters fwu_received, fwu_actual_crc, and fwu_expected_crc agree."
+
+  - id: fwu.csp1-ftp
+    suite: Fwu
+    test: CSP 1 File Transfer Update Reaches The Receiver
+    purpose: >
+      Repeats the file-transfer update with CSP version 1 and checks the
+      received size and checksums.
+    tags: [software, csp1, fwu, ftp]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-FTP RESULT: PASS with a crc32."
+      - "Parameters fwu_received, fwu_actual_crc, and fwu_expected_crc agree."
+
+  - id: fwu.csp1-ftp-lossy
+    suite: Fwu
+    test: CSP 1 File Transfer Update Recovers From Lost Bytes
+    purpose: >
+      Repeats the CSP version 1 file-transfer update over a lossy link
+      and checks that the image and checksums still agree.
+    tags: [software, csp1, fwu, ftp, lossy]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FWU-FTP RESULT: PASS with lossy=yes and a non-zero resent count."
+      - "Parameters fwu_received, fwu_actual_crc, and fwu_expected_crc agree."
+
+  - id: ground-services.param-and-hk
+    suite: Ground-Services
+    test: Ground Parameters And Remote Housekeeping Keep Their Reply Checks
+    purpose: >
+      Checks parameter writes, read-only and range rejection, and remote
+      housekeeping definition, collection, and missing-report refusal on
+      the hosted ground.
+    tags: [software, ground, ground-services, param, hk]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker GROUND SERVICES RESULT: PASS."
+      - "Process log ground-services.out."
+
+  - id: ground-services.watchdog-expiry
+    suite: Ground-Services
+    test: Silence Expires The Ground Watchdog And Reboots The Node
+    purpose: >
+      Checks that silence past the ground watchdog reboots the hosted
+      node. Coarse native_sim ticks stand in for the normal two-hour minimum.
+    tags: [software, ground, ground-services, gndwdt]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker GNDWDT EXPIRY RESULT: PASS."
+
+  - id: ground.roles-and-routes
+    suite: Ground
+    test: The Ground Pair Comes Up With Its Roles And Routes
+    purpose: >
+      Brings up the hosted ground and flight nodes and checks their CSP
+      node ids, routes, and which services each one has.
+    tags: [software, ground, csp]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND CSP RESULT: PASS."
+      - "CSP node 16 and node 19, the KISS route, and fwu_lite present on node 19."
+
+  - id: ground.watchdog-peer
+    suite: Ground
+    test: Ground Watchdog Accepts A Peer And Refuses Itself
+    purpose: >
+      Arms the hosted flight watchdog, feeds it from ground over a
+      pseudo-terminal, and checks that the ground node refuses to feed itself.
+    tags: [software, ground, gndwdt]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "gndwdt feed reports fed: yes for the peer."
+      - "Flight shows the watchdog armed, one contact, and last_node 19."
+      - "Feeding node 19 is refused as this node."
+
+  - id: ground.file-both-ways
+    suite: Ground
+    test: A File Crosses The Ground Pair Both Ways
+    purpose: >
+      Copies a file both ways between the hosted ground pair and checks
+      the size and checksum.
+    tags: [software, ground, ftp]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FTP RESULT: PASS."
+      - "A crc32 line for 256 bytes."
+
+  - id: ground.file-lossy
+    suite: Ground
+    test: A File Crosses A Link That Drops Bytes
+    purpose: >
+      Copies a file across a link that drops bytes and checks that the
+      transfer reports dropped and resent counts and still matches.
+    tags: [software, ground, ftp, lossy]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FTP RESULT: PASS."
+      - "A crc32 line for 32768 bytes with lossy=yes, dropped, and resent."
+
+  - id: ground.download-resumes
+    suite: Ground
+    test: A Download Continues After The Pass Ends
+    purpose: >
+      Cuts a download in the middle, brings the link back, and checks
+      that the partial file continues instead of starting over.
+    tags: [software, ground, ftp, resume]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker K-GROUND FTP RESULT: PASS."
+      - "A crc32 line with interrupted=yes and resumed_at set."
+      - "The partial map down-copy.bin.part.map."
+
+  - id: ground.remote-log
+    suite: Ground
+    test: Remote Log Reads As Text And As A Dictionary
+    purpose: >
+      Reads the remote log and journal as text and as a dictionary and
+      checks that the same records decode to the same lines.
+    tags: [software, ground, log, journal]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Text log lines with timestamps and a dictionary form that still contains pkg=."
+      - "At least two sequence numbers whose decoded text matches the text log."
+      - "Journal seq lines that stay the same under both formats."
+
+  - id: ground.decoder-mismatch
+    suite: Ground
+    test: Decoder Rejects A Mismatched Rendered Message
+    purpose: >
+      Checks that the ground decoder accepts a capture whose rendered
+      text matches and rejects one whose CRC32 does not.
+    tags: [software, ground, log]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "A matching capture decodes with status 0 and no pkg= left in the text."
+      - "A mismatched capture exits 1 with rendered-text CRC32 mismatch."
+
+  - id: ground.csp-services
+    suite: Ground
+    test: CSP Services Keep Their Remote Regression Checks
+    purpose: >
+      Runs the hosted two-node CSP smoke over a pseudo-terminal and checks
+      the remote parameter, file transfer, and log replies.
+    tags: [software, csp, param, ftp, log]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker CSP RESULT: PASS."
+
+  - id: ground.csp1-params
+    suite: Ground
+    test: CSP 1 Nodes Exchange Remote Parameters
+    purpose: >
+      Repeats the two-node smoke with CSP version 1 and checks the remote
+      parameter replies.
+    tags: [software, csp1, csp, param]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker CSP RESULT: PASS."
+
+  - id: hk.beacon
+    suite: Hk
+    test: A Node Beacons And A Listening Ground Hears It
+    purpose: >
+      Checks that a hosted node beacons on its own and that a listening
+      ground hears the header, values, and advancing sequences.
+    tags: [software, hk, beacon]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker HK BEACON SMOKE RESULT: PASS."
+      - "Lines for a refused short interval, beacon contents, send counts, continued beacons, advancing sequences, and silence for two intervals."
+
+  - id: hk.samples-in-file
+    suite: Hk
+    test: Housekeeping Samples Survive In A File
+    purpose: >
+      Checks that housekeeping samples can be read back from a file and
+      that ground cannot write under /hk.
+    tags: [software, hk, storage]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker HK STORE SMOKE RESULT: PASS."
+      - "The stored window can be read back."
+      - "Ground downloaded sequences 0 through 9 with values 42 and -7."
+
+  - id: hk.bridge-agrees
+    suite: Hk
+    test: The Ground Bridge Agrees With The Node About A Sample
+    purpose: >
+      Checks that the ground bridge and the shell read the same
+      housekeeping values for one sample.
+    tags: [software, hk, bridge]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker HK YAMCS BRIDGE SMOKE RESULT: PASS."
+      - "Lines that the bridge and the shell match and that the frame is a header plus values."
+
+  - id: hk.class-priority
+    suite: Hk
+    test: The Ground Selects Classes And Receives Them In Priority Order
+    purpose: >
+      Checks that ground can select housekeeping classes and that the
+      replies arrive in priority order.
+    tags: [software, hk, classes]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "Pass marker HK CLASS SMOKE RESULT: PASS."
+      - "Replies for mask 0x42 in order, with values 42, 42, and -7."
+
+  - id: holybro.raw-bytes
+    suite: Holybro
+    test: Holybro Raw Byte Link Succeeds
+    purpose: >
+      Checks that raw bytes cross the bench Holybro radio path to the
+      NUCLEO. This does not measure range.
+    tags: [physical, holybro, radio, raw, needs-radio]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, radio]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KGROUND_HOLYBRO_DEVICE is set."
+      - "The NUCLEO debug serial is available."
+    evidence:
+      - "Pass marker HOLYBRO RAW/NUCLEO RESULT: PASS."
+
+  - id: holybro.csp-kiss
+    suite: Holybro
+    test: Holybro CSP KISS Link Succeeds
+    purpose: >
+      Checks CSP over KISS on the Holybro radio path, including that a
+      refused parameter write is restored.
+    tags: [physical, holybro, radio, csp, uart, needs-radio]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, radio]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KGROUND_HOLYBRO_DEVICE is set."
+      - "The NUCLEO debug serial is available."
+    evidence:
+      - "Pass marker HOLYBRO CSP/KISS RESULT: PASS."
+      - "Line HOLYBRO PARAM REFUSAL: PASS preserved=yes restored=yes."
+
+  - id: holybro.fwu-over-radio
+    suite: Holybro
+    test: Firmware Update Over The Radio Changes The Running Image
+    purpose: >
+      Uploads a second image over UHF and checks that the node then
+      reports a different running image. The suite says this takes tens
+      of minutes.
+    tags: [physical, holybro, radio, fwu, slow, needs-radio]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [radio]
+    duration_s: null  # TODO(owner): the suite says tens of minutes, not a measured duration.
+    destructive: true
+    preconditions:
+      - "KGROUND_HOLYBRO_DEVICE is set."
+      - "The run is allowed to change the image running on the node."
+    evidence:
+      - "Pass marker FWU RADIO RESULT: PASS."
+      - "Lines before=fwu-before and after=fwu-after."
+
+  - id: holybro.beacon
+    suite: Holybro
+    test: A Node Beacons Over The Radio Without Being Asked
+    purpose: >
+      Binds no port and sends no packet, then checks that a housekeeping
+      frame still arrives over the radio, so the node sent it unprompted.
+    tags: [physical, holybro, radio, hk, beacon, needs-radio]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, radio]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "KGROUND_HOLYBRO_DEVICE is set."
+      - "The NUCLEO debug serial is available."
+    evidence:
+      - "Pass marker HOLYBRO BEACON RESULT: PASS."
+      - "Line skipped=0."
+
+  - id: limits.release-and-rearm
+    suite: Limits
+    test: Limits Release On Both Links And Rearm
+    purpose: >
+      Releases a no-op limits command over KISS and over CAN from the
+      same NUCLEO-L496ZG, then checks that the limits rearm.
+    tags: [physical, can, nucleo, limits, needs-can, needs-uart]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, can-adapter, ftdi]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The NUCLEO-L496ZG has both the UART link and the CAN bus used by released-on-two-links.sh."
+    evidence:
+      - "Pass marker LIMITS LINKS RESULT: PASS."
+      - "Process log limits-links.out."
+
+  - id: param-tables.core-registered
+    suite: Param-Tables
+    test: Every Core Table Is Registered On The Hosted Image
+    purpose: >
+      Lists parameter tables on the hosted image and checks the id, band,
+      and name of each core table.
+    tags: [software, param, tables]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted image used by param-tables-smoke.sh is available."
+    evidence:
+      - "Pass marker PARAM TABLES RESULT: PASS."
+      - "Listing lines for table 1 core board and table 25 service log."
+
+  - id: param-tables.offset-repeats
+    suite: Param-Tables
+    test: One Offset Repeats Across Tables
+    purpose: >
+      Checks that offset zero names a different parameter in the board,
+      telemetry, and log tables.
+    tags: [software, param, tables]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted image used by param-tables-smoke.sh is available."
+    evidence:
+      - "Pass marker PARAM TABLES RESULT: PASS."
+      - "Listing lines board 0x00 node_id, telemetry 0x00 uptime_s, and log 0x00 log_level."
+
+  - id: param-tables.write-behaviour
+    suite: Param-Tables
+    test: The Listing Reports Write Behaviour
+    purpose: >
+      Checks the mode column of the parameter listing, including read-only
+      and values kept across a reset.
+    tags: [software, param, tables]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted image used by param-tables-smoke.sh is available."
+    evidence:
+      - "Pass marker PARAM TABLES RESULT: PASS."
+      - "Modes r for uptime_s, wpb for boot_delay_ms, and wp for app_report_ms."
+
+  - id: param-tables.nucleo-uart
+    suite: Param-Tables
+    test: NUCLEO Reports Its Tables Over The Debug UART
+    purpose: >
+      Reads the same parameter-table listing from a NUCLEO over its
+      physical debug UART.
+    tags: [param, tables, nucleo, physical, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The NUCLEO debug serial is available."
+    evidence:
+      - "Pass marker PARAM TABLES RESULT: PASS."
+
+  - id: param-tables.remote-descriptors
+    suite: Param-Tables
+    test: Remote Tables Describe Their Layer And Contents
+    purpose: >
+      Asks the hosted flight node, from ground, for table descriptors
+      and checks the layer and contents columns.
+    tags: [software, param, tables, ground]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "whichtables output with columns id, layer, name, params, and holds."
+      - "A line for table 37."
+
+  - id: param-tables.slow-link
+    suite: Param-Tables
+    test: One Remote Table Fits The Slowest Link
+    purpose: >
+      Requests one table of descriptors through a relay paced at 4800
+      baud and checks that the table fits. A whole node does not.
+    tags: [software, param, tables, ground]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+      - "The ground pair is opened at 4800 baud."
+    evidence:
+      - "Table 4 lines for 0x00 tx_packets and 0x14 interfaces."
+
+  - id: param-tables.boot-diagnostics-remote
+    suite: Param-Tables
+    test: Hosted Boot Diagnostics Are Explicitly Unavailable Remotely
+    purpose: >
+      Reads hosted boot diagnostics from ground and checks that attempt
+      counts and trial state are the explicit unavailable values.
+    tags: [software, boot, param, ground]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "boot_attempts is 4294967295, boot_revert_reason is 255, and boot_trial_valid is 0."
+
+  - id: param-tables.read-recovers
+    suite: Param-Tables
+    test: Remote Parameter Read Recovers After A Lost Reply
+    purpose: >
+      Drops one parameter-value reply and checks that the caller resends
+      and still returns the value.
+    tags: [software, param, tables, ground, lossy]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+      - "The ground pair is opened with one parameter reply dropped."
+    evidence:
+      - "param_read_resends increases after the read."
+      - "Link stats show param_reply_dropped 1 and at least two param pulls."
+      - "The recovered node_id is 1."
+
+  - id: remexec.allowlist
+    suite: Remexec
+    test: The Allowlist Is Both The Listing And The Permission
+    purpose: >
+      From the hosted ground node, lists what flight offers for remote
+      execution, runs an offered command, and checks that a command that
+      is only on the local shell is refused.
+    tags: [software, remexec, ground]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "The allowlist contains storage info and time, and not storage test."
+      - "remexec run time returns status ok."
+      - "remexec run storage test is refused and does not print Storage test: PASS."
+      - "Counters remexec_refused and remexec_accepted are 1, and the last command is time."
+
+  - id: scrub.reference-survives-reset
+    suite: Scrub
+    test: A Learned Reference Survives A Reset And Catches A Changed Slot
+    purpose: >
+      Learns a flash reference, resets the NUCLEO, then writes another
+      image into the slot and checks that the next sweep reports a
+      mismatch. The suite reflashes the board.
+    tags: [physical, nucleo, scrub, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: true
+    preconditions:
+      - "The project signing key and OpenOCD are available."
+      - "The run is allowed to reflash the NUCLEO-L496ZG."
+    evidence:
+      - "Pass marker SCRUB HIL RESULT: PASS."
+      - "Lines that the reference outlived the reset, slot0 reports unknown rather than ok, and a changed slot reports mismatch."
+      - "Process log scrub-reference.out."
+
+  - id: stack-margin.thread-room
+    suite: Stack-Margin
+    test: Every Thread Keeps Room On Its Stack
+    purpose: >
+      Reads every thread stack margin from the NUCLEO and fails if any
+      margin is thin or any stack could not be measured.
+    tags: [physical, nucleo, resmon, stack, needs-nucleo]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The NUCLEO-L496ZG used by stack-margin.sh is available."
+    evidence:
+      - "Pass marker STACK MARGIN RESULT: PASS."
+      - "Line 0 unmeasured."
+      - "Process log stack-margin.out."
+
+  - id: terminal.remote-csp
+    suite: Terminal
+    test: KFSW Linux Can Command Remote CSP Node
+    purpose: >
+      From the hosted Linux console, checks status, version, routes, a
+      ping, and a remote parameter read and write.
+    tags: [software, terminal, shell, csp]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted Linux CSP console can be opened."
+    evidence:
+      - "Command replies for status, version, csp info, routes, and a successful ping of node 2."
+      - "test_u32 changes from 42 to 1234 and reads back 1234."
+
+  - id: terminal.invalid-param
+    suite: Terminal
+    test: KFSW Linux Rejects Invalid Remote Parameter Operations
+    purpose: >
+      Checks that a missing remote parameter is rejected and that a
+      read-only parameter cannot be set.
+    tags: [software, terminal, shell, csp, param]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted Linux CSP console can be opened."
+    evidence:
+      - "Reply that parameter missing is not found."
+      - "Reply that node_id is read-only."
+
+  - id: terminal.storage
+    suite: Terminal
+    test: KFSW Linux Storage Is Ready And Writable
+    purpose: >
+      Checks that hosted storage is mounted at /kfsw, reports ready, and
+      passes its storage test.
+    tags: [software, terminal, shell, storage]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted Linux CSP console can be opened."
+    evidence:
+      - "storage info reports mount_point /kfsw and ready: yes."
+      - "Storage test: PASS."
+
+  - id: terminal.ftp
+    suite: Terminal
+    test: KFSW Linux Transfers Files Through Remote CSP Node
+    purpose: >
+      Generates a file, copies it to a remote node and back, and checks
+      the byte count, a missing path, and a rejected path.
+    tags: [software, terminal, shell, csp, ftp, storage]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted Linux CSP console can be opened."
+    evidence:
+      - "FTP generate, mkdir, put, stat of 1024 bytes, get, and verify all PASS."
+      - "A missing file replies not found and a parent-path stat is invalid."
+      - "A later ping and test_u32 read still succeed."
+
+  - id: terminal.persist-params
+    suite: Terminal
+    test: KFSW Linux Persists Parameters Across Restart
+    purpose: >
+      Saves a parameter, restarts the hosted process, and checks that a
+      load brings the saved value back while a clear does not.
+    tags: [software, terminal, shell, storage, param, persistence]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted Linux persistence console can be opened and restarted."
+    evidence:
+      - "test_u32 is 1234 after save and restart, 42 after defaults, and 1234 again after load."
+      - "After clear and another restart, test_u32 is 42."
+
+  - id: terminal.ground-shell
+    suite: Terminal
+    test: Operator Commands The Flight Node From The Ground Shell
+    purpose: >
+      From the hosted ground shell, checks status, a ping, a missing
+      event, table metadata, and that a reboot request is denied.
+    tags: [software, terminal, ground, csp]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "Hosted ground dependencies are available."
+    evidence:
+      - "status output names the kfsw platform, services, comms, modules, libcsp, and libparam lines."
+      - "CSP ping 1 succeeds."
+      - "event tail of a missing record fails, whichtables replies, and csp reboot is denied."
+
+  - id: terminal.scheduled-release
+    suite: Terminal
+    test: KFSW Linux Releases A Scheduled Command When Its Deadline Passes
+    purpose: >
+      Leaves a command scheduled a few seconds ahead and checks that it
+      has run when the deadline passes.
+    tags: [software, terminal, shell, fbo, schedule]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): the case waits out a +3 second schedule; no measured duration.
+    destructive: false
+    preconditions:
+      - "The hosted Linux CSP console can be opened."
+    evidence:
+      - "fbo sched add accepts the entry and the list shows it scheduled."
+      - "After the deadline, releases is 1 and the entry is completed."
+
+  - id: terminal.refuse-repeat-and-cancel
+    suite: Terminal
+    test: KFSW Linux Refuses A Repeated Upload And Cancels An Entry
+    purpose: >
+      Uploads the same scheduled command twice and checks that it is
+      queued once, then cancels it and checks that a second cancel does
+      not claim to stop a finished entry.
+    tags: [software, terminal, shell, fbo, schedule]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: ["none"]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "The hosted Linux CSP console can be opened."
+    evidence:
+      - "The second add reports repeated=yes and fbo_sched_entries stays 1."
+      - "Cancel reports cancelled=0, a later cancel is busy, and clear drops the entry."
+
+  - id: uart.debug-shell-csp
+    suite: Uart
+    test: Debug Shell And Physical UART CSP Link Succeed
+    purpose: >
+      Checks the NUCLEO debug shell and a physical UART CSP link, including
+      pings, storage, and file transfer. This does not prove a radio path.
+    tags: [smoke, nucleo, shell, csp, uart, physical, needs-ftdi]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo, ftdi]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "An FTDI UART adapter and the NUCLEO-L496ZG debug serial are available."
+    evidence:
+      - "Pass marker UART CSP HIL RESULT: PASS."
+      - "CSP debug RDP and packet results, K-FSW status, and pings of nodes 2 and 1."
+      - "Storage mounted at /kfsw, a passing storage test, and 4096-byte and 16384-byte transfers."
+
+  - id: uart.f746-csp
+    suite: Uart
+    test: F746 Physical UART CSP Link Succeeds
+    purpose: >
+      Checks the debug shell and UART CSP link on a NUCLEO-F746ZG, and
+      checks that storage and file-transfer steps are skipped on that board.
+    tags: [smoke, physical, uart, csp, needs-ftdi, needs-f746]
+    requirements: []  # TODO(owner): no requirement ID in the suite.
+    hardware: [nucleo-f746, ftdi]
+    duration_s: null  # TODO(owner): no duration in the suite.
+    destructive: false
+    preconditions:
+      - "An FTDI UART adapter and the NUCLEO-F746ZG debug serial are available."
+    evidence:
+      - "Pass marker UART CSP HIL RESULT: PASS."
+      - "CSP debug RDP and packet results, pings of nodes 3 and 1, and node_id 3."
+      - "A SKIP line for storage info, storage test, mount point, and FTP transfers."
