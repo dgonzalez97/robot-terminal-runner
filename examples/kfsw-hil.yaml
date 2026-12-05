@@ -1,9 +1,10 @@
 # Draft catalog for the K-FSW tests/hil suites.
 #
-# TODO(owner): those suites do not name requirement IDs. Every requirements
-# list is empty until an owner fills it in. Do not invent IDs.
-# TODO(owner): those suites do not state a measured duration. Every
-# duration_s is null until an owner times the test.
+# Requirement IDs come from the k-fsw Robot selections in
+# tests/requirements/software.json and l496.json; a test outside those
+# selections has an empty list. Durations are rounded up from the hosted
+# software run of 2026-12-05; board-only tests stay null until timed on
+# the bench.
 
 tests:
   - id: boot.nucleo-boot-ready
@@ -13,9 +14,9 @@ tests:
       Checks that a NUCLEO-L496ZG prints @BOOT and @READY on the debug
       UART and that the watchdog is armed before storage.
     tags: [smoke, nucleo, physical, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: [startup.l496]
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "The NUCLEO-L496ZG debug serial is available to hil-smoke.sh."
@@ -30,9 +31,9 @@ tests:
       Checks that the hosted Linux image prints ordered boot markers and
       that table 32 is readable. This does not show a silicon reset.
     tags: [software, boot]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: [startup.hosted]
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 1  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted zephyr.exe build is available."
@@ -48,9 +49,9 @@ tests:
       Runs the hosted image again against one flash file and checks that
       the saved boot count advances. This records the counter, not a reset cause.
     tags: [software, boot, persistence]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 1  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted zephyr.exe build is available."
@@ -66,9 +67,9 @@ tests:
       Pings a NUCLEO-L496ZG over CAN, reads its identity and a remote
       parameter, and checks that the adapter added no bus errors.
     tags: [physical, can, nucleo, csp, needs-can]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "A CAN transceiver and adapter share the bus with the NUCLEO-L496ZG."
@@ -84,9 +85,9 @@ tests:
       Pings hosted nodes over SocketCAN on vcan0. This uses no transceiver
       and records no physical bitrate.
     tags: [software, csp, can-virtual]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 98  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "iproute2 is installed and vcan0 exists."
@@ -103,9 +104,9 @@ tests:
       With no node able to acknowledge, checks that the board counts the
       transmission as failed rather than sent.
     tags: [physical, can, nucleo, needs-can]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "The CAN bus is down so no node can acknowledge a frame."
@@ -120,9 +121,9 @@ tests:
       Checks board-to-board and ground-to-board CSP reachability for every
       node on one CAN bus using CSP version 2.
     tags: [physical, can, nucleo, csp, needs-can]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "Both boards and the ground node are on one CAN bus."
@@ -137,9 +138,9 @@ tests:
       Repeats the three-node CAN reachability checks with a CSP version 1
       header. The suite reflashes both boards and rebuilds the ground node.
     tags: [physical, can, nucleo, csp, csp1, needs-can]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: true
     preconditions:
       - "Both boards and the ground node are on one CAN bus."
@@ -155,9 +156,9 @@ tests:
       Commands a reset on the NUCLEO and checks that the clock is still
       counting afterwards, so clock-gated work continues without a pass.
     tags: [physical, nucleo, clock, rtc, hk, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: true
     preconditions:
       - "The NUCLEO-L496ZG debug serial is available."
@@ -172,9 +173,9 @@ tests:
       Runs a bounded CSP echo benchmark against the hosted Linux image
       and checks that the echo replies validate.
     tags: [software, diagnostics, csp, iperf]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 4  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "KFSW_CSP_IPERF_TEST_BINARY points at a built csp-iperf tool."
@@ -190,9 +191,9 @@ tests:
       Runs the same CSP echo benchmark against a bench node over a KISS
       device and checks that the replies validate.
     tags: [physical, diagnostics, csp, iperf, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KFSW_CSP_IPERF_TEST_BINARY and KFSW_DIAGNOSTICS_KISS are set."
@@ -208,9 +209,9 @@ tests:
       commanded, the restart was counted, and the log ring kept its
       sequence numbers.
     tags: [physical, nucleo, lastwords, logs, persistence, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: [reset.retention.l496]
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: true
     preconditions:
       - "The NUCLEO-L496ZG debug serial is available."
@@ -226,9 +227,9 @@ tests:
       Checks that the hosted image keeps both housekeeping reports and
       can replay their bytes.
     tags: [software, diagnostics, hk]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 8  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted zephyr.exe build is available."
@@ -243,9 +244,9 @@ tests:
       Uses the host CSP tools to run discovery and interface diagnostics
       against the hosted node through KISS.
     tags: [software, diagnostics, csp, host-tools, discover]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 11  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "KFSW_CSP_TOOLS_TEST_BINARY points at a built csp-kiss tool."
@@ -261,9 +262,9 @@ tests:
       Captures housekeeping from a bench board over its debug shell and
       KISS link, then checks that the bytes can be replayed.
     tags: [physical, diagnostics, hk, csp, discover, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KFSW_DIAGNOSTICS_SHELL, KFSW_DIAGNOSTICS_KISS, and KFSW_CSP_TOOLS_TEST_BINARY are set."
@@ -278,9 +279,9 @@ tests:
       Sends a procedure to a NUCLEO-L496ZG over CAN and checks that the
       time-tagged queue releases a command after the ground node is gone.
     tags: [physical, can, nucleo, fbo, remexec, needs-can]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "The NUCLEO-L496ZG is on the CAN bus used by pass-plan.sh."
@@ -296,9 +297,9 @@ tests:
       Checks that the hosted image runs a retried command once when
       replies are lost.
     tags: [software, firmware-batches, command-retry]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 12  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted zephyr.exe build is available."
@@ -313,9 +314,9 @@ tests:
       Checks that a bench board runs a retried command once and does not
       execute the duplicate.
     tags: [physical, firmware-batches, command-retry, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KFSW_DIAGNOSTICS_SHELL and KFSW_DIAGNOSTICS_KISS are set."
@@ -329,9 +330,9 @@ tests:
     purpose: >
       Checks that UTC procedures run and cancel on the hosted Linux image.
     tags: [software, firmware-batches, fbo-utc]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 3  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted zephyr.exe build is available."
@@ -346,9 +347,9 @@ tests:
       Checks that UTC procedures run and cancel on a dedicated bench
       board console.
     tags: [physical, firmware-batches, fbo-utc, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KFSW_DIAGNOSTICS_SHELL is set to the dedicated bench console."
@@ -363,9 +364,9 @@ tests:
       Restarts the hosted Linux process and checks that journal events
       are still there.
     tags: [software, firmware-batches, journal]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 24  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted zephyr.exe build is available."
@@ -380,9 +381,9 @@ tests:
       Checks that a bench board commits an important journal event and
       returns it over KISS.
     tags: [physical, firmware-batches, journal, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KFSW_DIAGNOSTICS_SHELL and KFSW_DIAGNOSTICS_KISS are set."
@@ -397,9 +398,9 @@ tests:
       Stages a procedure on the hosted ground node, sends it to flight
       over a pseudo-terminal, and checks that flight runs it locally.
     tags: [software, firmware-batches, fbo, ground]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 68  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -417,9 +418,9 @@ tests:
       checks both slots, reverts a trial, then confirms and reboots the
       candidate.
     tags: [physical, nucleo, can, fwu, ftp, needs-can]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: true
     preconditions:
       - "The NUCLEO debug serial and CAN bus are available."
@@ -436,9 +437,9 @@ tests:
       the board each time, and checks that each reset spends one boot
       attempt and leaves the primary image readable.
     tags: [physical, nucleo, can, fwu, needs-can]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: true
     preconditions:
       - "The NUCLEO is on the CAN bus used by can-interruptions.sh."
@@ -455,9 +456,9 @@ tests:
       Sends an image block by block over CSP between two hosted nodes
       and checks the byte count and checksum.
     tags: [software, fwu, fwu-lite, csp]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 99  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -472,9 +473,9 @@ tests:
       Repeats the block upload over a link that drops runs of bytes and
       checks that at least one block is resent and the image still matches.
     tags: [software, fwu, fwu-lite, csp, lossy]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 47  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -489,9 +490,9 @@ tests:
       Puts a file to the reserved name and checks that it lands in the
       update slot instead of as a normal file.
     tags: [software, fwu, ftp]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 54  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -506,9 +507,9 @@ tests:
       Repeats the file-transfer update over a pseudo-terminal that drops
       bytes and checks that retries preserve the image.
     tags: [software, fwu, ftp, lossy]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 45  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -523,9 +524,9 @@ tests:
       Repeats the block upload with CSP version 1 and checks the received
       size and the actual and expected checksums.
     tags: [software, csp1, fwu, fwu-lite]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 98  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -540,9 +541,9 @@ tests:
       Repeats the CSP version 1 block upload over a lossy link and checks
       that the image and checksums still agree.
     tags: [software, csp1, fwu, fwu-lite, lossy]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 47  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -557,9 +558,9 @@ tests:
       Repeats the file-transfer update with CSP version 1 and checks the
       received size and checksums.
     tags: [software, csp1, fwu, ftp]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 54  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -574,9 +575,9 @@ tests:
       Repeats the CSP version 1 file-transfer update over a lossy link
       and checks that the image and checksums still agree.
     tags: [software, csp1, fwu, ftp, lossy]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 45  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -592,9 +593,9 @@ tests:
       housekeeping definition, collection, and missing-report refusal on
       the hosted ground.
     tags: [software, ground, ground-services, param, hk]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 19  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -609,9 +610,9 @@ tests:
       Checks that silence past the ground watchdog reboots the hosted
       node. Coarse native_sim ticks stand in for the normal two-hour minimum.
     tags: [software, ground, ground-services, gndwdt]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 51  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -625,9 +626,9 @@ tests:
       Brings up the hosted ground and flight nodes and checks their CSP
       node ids, routes, and which services each one has.
     tags: [software, ground, csp]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 66  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -642,9 +643,9 @@ tests:
       Arms the hosted flight watchdog, feeds it from ground over a
       pseudo-terminal, and checks that the ground node refuses to feed itself.
     tags: [software, ground, gndwdt]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 17  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -660,9 +661,9 @@ tests:
       Copies a file both ways between the hosted ground pair and checks
       the size and checksum.
     tags: [software, ground, ftp]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 44  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -677,9 +678,9 @@ tests:
       Copies a file across a link that drops bytes and checks that the
       transfer reports dropped and resent counts and still matches.
     tags: [software, ground, ftp, lossy]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 36  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -694,9 +695,9 @@ tests:
       Cuts a download in the middle, brings the link back, and checks
       that the partial file continues instead of starting over.
     tags: [software, ground, ftp, resume]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 55  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -712,9 +713,9 @@ tests:
       Reads the remote log and journal as text and as a dictionary and
       checks that the same records decode to the same lines.
     tags: [software, ground, log, journal]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 20  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -730,9 +731,9 @@ tests:
       Checks that the ground decoder accepts a capture whose rendered
       text matches and rejects one whose CRC32 does not.
     tags: [software, ground, log]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 17  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -747,9 +748,9 @@ tests:
       Runs the hosted two-node CSP smoke over a pseudo-terminal and checks
       the remote parameter, file transfer, and log replies.
     tags: [software, csp, param, ftp, log]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 4  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -763,9 +764,9 @@ tests:
       Repeats the two-node smoke with CSP version 1 and checks the remote
       parameter replies.
     tags: [software, csp1, csp, param]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 112  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -779,9 +780,9 @@ tests:
       Checks that a hosted node beacons on its own and that a listening
       ground hears the header, values, and advancing sequences.
     tags: [software, hk, beacon]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 26  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -796,9 +797,9 @@ tests:
       Checks that housekeeping samples can be read back from a file and
       that ground cannot write under /hk.
     tags: [software, hk, storage]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 29  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -814,9 +815,9 @@ tests:
       Checks that the ground bridge and the shell read the same
       housekeeping values for one sample.
     tags: [software, hk, bridge]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 3  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -831,9 +832,9 @@ tests:
       Checks that ground can select housekeeping classes and that the
       replies arrive in priority order.
     tags: [software, hk, classes]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 3  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -848,9 +849,9 @@ tests:
       Checks that raw bytes cross the bench Holybro radio path to the
       NUCLEO. This does not measure range.
     tags: [physical, holybro, radio, raw, needs-radio]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, radio]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KGROUND_HOLYBRO_DEVICE is set."
@@ -865,9 +866,9 @@ tests:
       Checks CSP over KISS on the Holybro radio path, including that a
       refused parameter write is restored.
     tags: [physical, holybro, radio, csp, uart, needs-radio]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, radio]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KGROUND_HOLYBRO_DEVICE is set."
@@ -884,9 +885,9 @@ tests:
       reports a different running image. The suite says this takes tens
       of minutes.
     tags: [physical, holybro, radio, fwu, slow, needs-radio]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [radio]
-    duration_s: null  # TODO(owner): the suite says tens of minutes, not a measured duration.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: true
     preconditions:
       - "KGROUND_HOLYBRO_DEVICE is set."
@@ -902,9 +903,9 @@ tests:
       Binds no port and sends no packet, then checks that a housekeeping
       frame still arrives over the radio, so the node sent it unprompted.
     tags: [physical, holybro, radio, hk, beacon, needs-radio]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, radio]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "KGROUND_HOLYBRO_DEVICE is set."
@@ -920,9 +921,9 @@ tests:
       Releases a no-op limits command over KISS and over CAN from the
       same NUCLEO-L496ZG, then checks that the limits rearm.
     tags: [physical, can, nucleo, limits, needs-can, needs-uart]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, can-adapter, ftdi]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "The NUCLEO-L496ZG has both the UART link and the CAN bus used by released-on-two-links.sh."
@@ -937,9 +938,9 @@ tests:
       Lists parameter tables on the hosted image and checks the id, band,
       and name of each core table.
     tags: [software, param, tables]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 7  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted image used by param-tables-smoke.sh is available."
@@ -954,9 +955,9 @@ tests:
       Checks that offset zero names a different parameter in the board,
       telemetry, and log tables.
     tags: [software, param, tables]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 1  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted image used by param-tables-smoke.sh is available."
@@ -971,9 +972,9 @@ tests:
       Checks the mode column of the parameter listing, including read-only
       and values kept across a reset.
     tags: [software, param, tables]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 1  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted image used by param-tables-smoke.sh is available."
@@ -988,9 +989,9 @@ tests:
       Reads the same parameter-table listing from a NUCLEO over its
       physical debug UART.
     tags: [param, tables, nucleo, physical, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "The NUCLEO debug serial is available."
@@ -1004,9 +1005,9 @@ tests:
       Asks the hosted flight node, from ground, for table descriptors
       and checks the layer and contents columns.
     tags: [software, param, tables, ground]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 17  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -1021,9 +1022,9 @@ tests:
       Requests one table of descriptors through a relay paced at 4800
       baud and checks that the table fits. A whole node does not.
     tags: [software, param, tables, ground]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 22  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -1038,9 +1039,9 @@ tests:
       Reads hosted boot diagnostics from ground and checks that attempt
       counts and trial state are the explicit unavailable values.
     tags: [software, boot, param, ground]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 17  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -1054,9 +1055,9 @@ tests:
       Drops one parameter-value reply and checks that the caller resends
       and still returns the value.
     tags: [software, param, tables, ground, lossy]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 18  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -1074,9 +1075,9 @@ tests:
       execution, runs an offered command, and checks that a command that
       is only on the local shell is refused.
     tags: [software, remexec, ground]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 17  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -1094,9 +1095,9 @@ tests:
       image into the slot and checks that the next sweep reports a
       mismatch. The suite reflashes the board.
     tags: [physical, nucleo, scrub, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: true
     preconditions:
       - "The project signing key and OpenOCD are available."
@@ -1113,9 +1114,9 @@ tests:
       Reads every thread stack margin from the NUCLEO and fails if any
       margin is thin or any stack could not be measured.
     tags: [physical, nucleo, resmon, stack, needs-nucleo]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "The NUCLEO-L496ZG used by stack-margin.sh is available."
@@ -1131,9 +1132,9 @@ tests:
       From the hosted Linux console, checks status, version, routes, a
       ping, and a remote parameter read and write.
     tags: [software, terminal, shell, csp]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 3  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted Linux CSP console can be opened."
@@ -1148,9 +1149,9 @@ tests:
       Checks that a missing remote parameter is rejected and that a
       read-only parameter cannot be set.
     tags: [software, terminal, shell, csp, param]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 2  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted Linux CSP console can be opened."
@@ -1165,9 +1166,9 @@ tests:
       Checks that hosted storage is mounted at /kfsw, reports ready, and
       passes its storage test.
     tags: [software, terminal, shell, storage]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 2  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted Linux CSP console can be opened."
@@ -1182,9 +1183,9 @@ tests:
       Generates a file, copies it to a remote node and back, and checks
       the byte count, a missing path, and a rejected path.
     tags: [software, terminal, shell, csp, ftp, storage]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 4  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted Linux CSP console can be opened."
@@ -1200,9 +1201,9 @@ tests:
       Saves a parameter, restarts the hosted process, and checks that a
       load brings the saved value back while a clear does not.
     tags: [software, terminal, shell, storage, param, persistence]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: [parameters.persistence.hosted]
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 4  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted Linux persistence console can be opened and restarted."
@@ -1217,9 +1218,9 @@ tests:
       From the hosted ground shell, checks status, a ping, a missing
       event, table metadata, and that a reboot request is denied.
     tags: [software, terminal, ground, csp]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 19  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "Hosted ground dependencies are available."
@@ -1235,9 +1236,9 @@ tests:
       Leaves a command scheduled a few seconds ahead and checks that it
       has run when the deadline passes.
     tags: [software, terminal, shell, fbo, schedule]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): the case waits out a +3 second schedule; no measured duration.
+    duration_s: 20  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted Linux CSP console can be opened."
@@ -1253,9 +1254,9 @@ tests:
       queued once, then cancels it and checks that a second cancel does
       not claim to stop a finished entry.
     tags: [software, terminal, shell, fbo, schedule]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: ["none"]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: 3  # measured on the hosted software run, 2026-12-05
     destructive: false
     preconditions:
       - "The hosted Linux CSP console can be opened."
@@ -1270,9 +1271,9 @@ tests:
       Checks the NUCLEO debug shell and a physical UART CSP link, including
       pings, storage, and file transfer. This does not prove a radio path.
     tags: [smoke, nucleo, shell, csp, uart, physical, needs-ftdi]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo, ftdi]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "An FTDI UART adapter and the NUCLEO-L496ZG debug serial are available."
@@ -1288,9 +1289,9 @@ tests:
       Checks the debug shell and UART CSP link on a NUCLEO-F746ZG, and
       checks that storage and file-transfer steps are skipped on that board.
     tags: [smoke, physical, uart, csp, needs-ftdi, needs-f746]
-    requirements: []  # TODO(owner): no requirement ID in the suite.
+    requirements: []  # no selection in k-fsw tests/requirements
     hardware: [nucleo-f746, ftdi]
-    duration_s: null  # TODO(owner): no duration in the suite.
+    duration_s: null  # not measured: needs the bench or did not run on the host
     destructive: false
     preconditions:
       - "An FTDI UART adapter and the NUCLEO-F746ZG debug serial are available."
