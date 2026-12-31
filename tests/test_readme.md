@@ -13,11 +13,14 @@ This folder is to check that your tmux and python enviroment is working correctl
 
 ## How to Run the Test
 
-You can run the test from the `tests` directory using the provided `run_test.sh` script.
+From `tests/`, run `./run_test.sh`. It uses `../venv/bin/robot` when available
+and falls back to `robot` on your PATH. Reports and the pane log go to `tests/`.
+Each run creates a private tmux socket and closes its own session on success
+or failure. The cleanup script removes only the generated files.
 
 ### Steps:
 
-1. **Ensure the Virtual Environment is Set Up:**
+1. **Set up a virtual environment if needed**
 
    - The virtual environment should be located in the project root directory (`../venv`).
    - If you haven't set it up yet, navigate to the project root and create it:
@@ -33,5 +36,9 @@ You can run the test from the `tests` directory using the provided `run_test.sh`
 
    ```bash
    ./run_test.sh
-   $ Cleanup the test folder after using
+   # After reviewing the results
    ./clean_up.sh
+   ```
+
+Run the offline tests from the project root with `python -m unittest discover -s tests`.
+They use a stub tmux executable.

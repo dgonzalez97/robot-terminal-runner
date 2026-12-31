@@ -358,6 +358,24 @@ tests:
 
 
 class CheckCommandTest(unittest.TestCase):
+    def test_non_string_keys_report_the_catalog_and_line(self):
+        cases = [
+            ("? [a, b]\n: value\n", 1),
+            ("tests:\n  - id: demo.id\n    on: value\n", 3),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for text, line in cases:
+                with self.subTest(text=text):
+                    path = _write(directory, "catalog.yaml", text)
+                    stderr = io.StringIO()
+                    with redirect_stderr(stderr):
+                        code = main(["check", path, "unused.robot"])
+                    self.assertEqual(code, 1)
+                    self.assertEqual(
+                        stderr.getvalue(),
+                        f"{path}: expected a string key at line {line}\n",
+                    )
+
     def test_directory_matches_child_suite_name(self):
         # Breaks if the folder name is used instead of the file's suite name.
         robot = "*** Test Cases ***\nNUCLEO Reports Boot And Ready\n    No Operation\n"

@@ -52,17 +52,17 @@ class DescriptionError(Exception):
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
-    """Safe loader that rejects duplicate keys inside one mapping."""
+    """Safe loader that requires unique string keys in each mapping."""
 
 
 def _construct_mapping(loader, node):
     mapping = {}
     for key_node, value_node in node.value:
+        line = key_node.start_mark.line + 1 if key_node.start_mark else 0
+        if key_node.tag != yaml.resolver.BaseResolver.DEFAULT_SCALAR_TAG:
+            raise DescriptionError(f"expected a string key at line {line}")
         key = loader.construct_object(key_node, deep=True)
         if key in mapping:
-            line = 0
-            if key_node.start_mark is not None:
-                line = key_node.start_mark.line + 1
             raise DescriptionError(
                 "duplicate key %r at line %d" % (key, line)
             )
