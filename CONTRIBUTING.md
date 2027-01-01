@@ -6,7 +6,8 @@ Thank you for considering contributing to this project!
 
 - Follow the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html).
 - Use descriptive commit messages.
-- Ensure your code passes linting checks.
+- Run Flake8 and Black before submitting Python changes.
+- Use Sphinx docstrings and [build the HTML reference](docs/GENERATE_DOCS.md).
 
 ## Reporting Issues
 

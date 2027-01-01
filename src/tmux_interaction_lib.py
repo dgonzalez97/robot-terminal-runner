@@ -24,7 +24,8 @@ from typing import Optional
 
 class TmuxInteractionLib:
     """Manages tmux sessions and automates terminal interactions.
-       This class provides methods to start programs, send commands, read outputs,
+
+    This class provides methods to start programs, send commands, read outputs,
     and terminate programs using tmux and subprocesses.
     """
 
